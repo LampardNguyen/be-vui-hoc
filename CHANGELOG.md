@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 2026-12-21 — Tự cập nhật bản mới trên iPad
+
+- Service worker tải file thẳng từ server khi cài bản mới (bỏ qua cache trình duyệt), không còn lưu lẫn file cũ.
+- Mỗi lần mở lại app từ nền, app tự hỏi server có bản mới không.
+- Có bản mới thì tự tải lại khi bé đang ở trang chủ; đang chơi hay làm bài thì chờ bé về trang chủ.
+- Tăng service worker lên v45.
+
 ## 2026-12-21 — Ếch nhảy lá sen: đồng hồ cá vàng quanh ếch
 
 - Vòng đếm ngược chuyển từ vòng sáng sang quanh lá sen ếch đang ngồi, rút ngắn dần theo thời gian.

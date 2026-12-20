@@ -1,5 +1,5 @@
 // Cho phép mở trang khi không có mạng. Đổi VERSION mỗi lần cập nhật để máy tải bản mới.
-const VERSION = 'v44';
+const VERSION = 'v45';
 const CACHE = `cuu-chuong-${VERSION}`;
 const FILES = [
   './',
@@ -51,7 +51,11 @@ const FILES = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' = tải thẳng từ server, bỏ qua cache HTTP của trình duyệt (GitHub Pages giữ file ~10 phút),
+  // để bản mới không bị lưu lẫn file cũ.
+  e.waitUntil(caches.open(CACHE)
+    .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

@@ -52,5 +52,22 @@ render();
 
 // Chạy offline khi đã thêm vào màn hình chính (bỏ qua khi phát triển ở localhost để không bị cache cũ).
 if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').then((reg) => {
+    // iPad giữ app chạy ngầm, không tải lại trang: mỗi lần quay lại app thì hỏi server có bản mới không.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+
+  // Bản mới đã sẵn sàng → tự tải lại khi bé đang ở trang chủ; đang chơi/làm bài thì chờ bé về trang chủ.
+  // Lần đầu mở app (chưa có service worker điều khiển) thì không cần tải lại.
+  const hadController = !!navigator.serviceWorker.controller;
+  let updated = false;
+  const reloadIfHome = () => {
+    if (updated && !location.hash.replace(/^#\/?/, '').split('/')[0]) location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    updated = true;
+    reloadIfHome();
+  });
+  addEventListener('hashchange', reloadIfHome);
 }
