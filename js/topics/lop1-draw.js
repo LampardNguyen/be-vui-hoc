@@ -150,3 +150,53 @@ export function table(top, under) {
 // Đèn giao thông: đỏ trên, vàng giữa, xanh dưới.
 export const trafficLight = () => svg(`<rect x="110" y="6" width="80" height="210" rx="20" fill="${INK}"/>
   <circle cx="150" cy="44" r="26" fill="#e63946"/><circle cx="150" cy="111" r="26" fill="#ffd166"/><circle cx="150" cy="178" r="26" fill="#06d6a0"/>`, '60 0 180 222');
+
+// ---------- Học kỳ 2 ----------
+// Túi 10 quả (chục) + quả lẻ (đơn vị).
+export function tens(c, u, emoji = '🍅') {
+  let body = '';
+  for (let i = 0; i < c; i++) {
+    const x = (i % 5) * 60 + 4, y = Math.floor(i / 5) * 70 + 4;
+    body += `<path d="M${x + 10} ${y + 14} q20 -16 40 0 l4 44 q-24 10 -48 0 Z" fill="#e7f5ff" stroke="${INK}" stroke-width="2.5"/>${label(x + 30, y + 30, emoji, 22)}${label(x + 30, y + 50, '10', 15)}`;
+  }
+  const y0 = Math.ceil(c / 5) * 70 + 8;
+  for (let i = 0; i < u; i++) body += label((i % 9) * 33 + 18, y0 + 20, emoji, 26);
+  return svg(body, `0 0 300 ${y0 + (u ? 44 : 0)}`);
+}
+
+// Mảnh bảng số 1–100: 3 hàng × 4 cột bắt đầu từ start, ô hole hiện '?'.
+export function numGrid(start, hole) {
+  let body = '';
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+    const v = start + r * 10 + c, x = c * 72 + 6, y = r * 52 + 4, q = v === hole;
+    body += `<rect x="${x}" y="${y}" width="68" height="48" rx="8" fill="${q ? '#ffd166' : '#fff'}" stroke="${INK}" stroke-width="2"/>${label(x + 34, y + 25, q ? '?' : v, 24)}`;
+  }
+  return svg(body, '0 0 300 162');
+}
+
+// Băng/bút dài ngắn (ngang) hoặc cây cao thấp (dọc), nhãn A, B, C…
+export function bars(lens, vertical = false) {
+  const names = 'ABCD';
+  if (vertical) {
+    const body = lens.map((l, i) => {
+      const x = i * 75 + 37, top = 170 - l * 14;
+      return `<rect x="${x - 6}" y="${top + 16}" width="12" height="${170 - top - 16}" fill="#a0522d" stroke="${INK}" stroke-width="2"/><circle cx="${x}" cy="${top + 10}" r="22" fill="#90be6d" stroke="${INK}" stroke-width="2"/>${label(x, 190, names[i], 18)}`;
+    }).join('');
+    return svg(`<line x1="0" y1="170" x2="${lens.length * 75}" y2="170" stroke="${INK}" stroke-width="3"/>${body}`, `0 0 ${lens.length * 75} 202`);
+  }
+  const body = lens.map((l, i) => {
+    const y = i * 44 + 8;
+    return `${label(14, y + 16, names[i], 18)}<rect x="32" y="${y}" width="${l * 22}" height="30" rx="15" fill="${COLORS[(i * 2) % COLORS.length]}" stroke="${INK}" stroke-width="2.5"/>`;
+  }).join('');
+  return svg(body, `0 0 ${Math.max(...lens) * 22 + 40} ${lens.length * 44 + 6}`);
+}
+
+// Băng giấy trên lưới ô vuông 1 cm.
+export function stripGrid(len, cols = Math.max(len + 2, 8)) {
+  const s = 300 / cols;
+  let body = '';
+  for (let i = 0; i <= cols; i++) body += `<line x1="${r1(i * s)}" y1="0" x2="${r1(i * s)}" y2="${r1(s * 3)}" stroke="#c9cfdb" stroke-width="1.5"/>`;
+  for (let j = 0; j <= 3; j++) body += `<line x1="0" y1="${r1(j * s)}" x2="300" y2="${r1(j * s)}" stroke="#c9cfdb" stroke-width="1.5"/>`;
+  body += `<rect x="${r1(s)}" y="${r1(s)}" width="${r1(len * s)}" height="${r1(s)}" fill="#f78c6b" stroke="${INK}" stroke-width="2.5"/>`;
+  return svg(body + label(s / 2, s * 0.5, '1 cm', 9), `0 0 300 ${r1(s * 3)}`);
+}

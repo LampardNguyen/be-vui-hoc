@@ -1,5 +1,15 @@
 # Nhật ký thay đổi
 
+## 2026-12-20 — Toán lớp 1 (đợt 3): học kỳ 2
+
+- File mới `js/topics/lop1-hk2.js`, mở 5 chương học kỳ 2.
+- Các số đến 100 (3 phần): túi chục + quả lẻ, chục – đơn vị, đọc/viết số, đếm thêm 1/2/5/10; so sánh, sắp xếp, chạm số lớn/bé hơn k; mảnh bảng số 1–100, liền trước/sau, lập số từ thẻ, số tròn chục.
+- Độ dài: dài hơn/ngắn hơn, cao nhất/thấp nhất, đo bằng thước cm, băng giấy trên ô 1 cm, ước lượng, hơn kém mấy cm.
+- Cộng, trừ trong phạm vi 100 (3 phần): đặt tính không nhớ, nhẩm số tròn chục, toán có lời, tìm số/chữ số còn thiếu, chuỗi hai phép tính, cái cân, so sánh.
+- Giờ và lịch: xem giờ đúng, chọn đồng hồ, giờ sinh hoạt, kim ngắn/kim dài, hôm qua – ngày mai, ngày còn thiếu, thứ – ngày trên lịch.
+- Ôn tập cuối năm: trộn các chương lớp 1 + dạng Đúng/Sai chục – đơn vị.
+- Hình mới trong `lop1-draw.js`: `tens`, `numGrid`, `bars`, `stripGrid`. Giọng đọc đọc "cm" thành "xăng-ti-mét".
+
 ## 2026-12-20 — Toán lớp 1 (đợt 2): hình phẳng, hình khối & vị trí, ôn tập học kỳ 1
 
 - Chương Hình vuông, tròn, tam giác, chữ nhật: chạm tất cả hình cùng loại, đây là hình gì, đồ vật có dạng hình gì, đếm hình trong ngôi nhà ghép, quy luật dãy hình.

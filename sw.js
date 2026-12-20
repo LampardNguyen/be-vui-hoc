@@ -1,5 +1,5 @@
 // Cho phép mở trang khi không có mạng. Đổi VERSION mỗi lần cập nhật để máy tải bản mới.
-const VERSION = 'v41';
+const VERSION = 'v42';
 const CACHE = `cuu-chuong-${VERSION}`;
 const FILES = [
   './',
@@ -36,6 +36,7 @@ const FILES = [
   './js/topics/index.js',
   './js/topics/lop1-draw.js',
   './js/topics/lop1-hk1.js',
+  './js/topics/lop1-hk2.js',
   './js/topics/measure.js',
   './js/topics/numbers.js',
   './js/topics/shapes.js',

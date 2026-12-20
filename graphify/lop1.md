@@ -11,12 +11,19 @@
 | 3 Cộng trừ trong 10 | `l1-cong-tru-10` | cong, tru, bang | ✅ |
 | 4 Hình khối, vị trí | `l1-hinh-khoi` | (không chia phần) | ✅ |
 | 5 Ôn tập HK1 | `l1-on-hk1` | (trộn chương HK1) | ✅ |
-| 6–10 | `l1-so-100`, `l1-do-dai`, `l1-cong-tru-100`, `l1-gio-lich`, `l1-on-cuoi-nam` | | đợt 3 |
+| 6 Các số đến 100 | `l1-so-100` | hai-chu-so, so-sanh, bang-100 | ✅ |
+| 7 Độ dài | `l1-do-dai` | (không chia phần) | ✅ |
+| 8 Cộng trừ trong 100 | `l1-cong-tru-100` | cong, tru, luyen-tap | ✅ |
+| 9 Giờ và lịch | `l1-gio-lich` | (không chia phần) | ✅ |
+| 10 Ôn tập cuối năm | `l1-on-cuoi-nam` | (trộn mọi chương) | ✅ |
 
 **File chính:**
 - `js/topics/lop1-hk1.js`: chương học kỳ 1, xuất `LOP1_HK1` (đăng ký ở `js/topics/index.js`).
 - `js/topics/lop1-draw.js`: hình SVG — `things(n, emoji, cross)` (đồ vật hàng 5, gạch chéo phần bớt), `twoGroups`, `pairRows` (ghép cặp), `twoRows` (hàng A/B), `dice(...n)`, `train(cars)` (toa `'?'` tô vàng), `sticks(a, b, hideB)`, `cards(list, cols)` (thẻ chạm, dạng `pick`),
   `flat(type, cx, cy, s, fill, cls)` (hình phẳng đứng thẳng: circle/square/tri/rect), `flatSvg`, `flatField(types)` (bãi hình chạm, data-k `i:type`, hình có class `vis` để đổi màu khi chọn), `shapeRow(items)` (dãy quy luật), `houses(list)` (nhà ghép để đếm hình), `row(emojis)` (hàng trái → phải), `table(top, under)`, `trafficLight()`.
+  HK2: `tens(c, u, emoji)` (túi 10 + quả lẻ), `numGrid(start, hole)` (mảnh bảng số 3×4), `bars(lens, vertical)` (băng/cây A–D), `stripGrid(len)` (băng giấy trên ô 1 cm).
+- `lop1-hk2.js` dùng lại helper export từ `lop1-hk1.js` (`L1`, `mix1`, `near`, `numQ`, `tf`, `sign`, `SIGNS`) và `ruler` (draw.js), `clock` (measure.js). Số đến 100 dùng `near100()` (lệch 1, 10, đảo chữ số).
+- Đặt tính lớp 1 sinh bằng `addPair`/`subPair` → luôn **không nhớ** (kiểm bằng node).
 
 **Luồng/quy ước:**
 - Chương có `read: true` → `quizScreen` (`js/screens/topic.js`) tự đọc đề `q.say ?? q.text` qua `sayMath` và thêm nút 🔊. Đề có ký hiệu khó đọc (dấu `?` giữa hai số, tên đồ vật bằng emoji) thì ghi `q.say`.

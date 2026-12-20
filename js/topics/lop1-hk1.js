@@ -5,18 +5,18 @@ import { things, twoGroups, pairRows, twoRows, dice, train, sticks, cards, flatS
 import { svg, box, cubeStack, COLORS } from './draw.js';
 
 // Đồ vật để đếm: [emoji, tên].
-const ITEMS = [['🐥', 'gà con'], ['🐟', 'con cá'], ['🍎', 'quả táo'], ['🌸', 'bông hoa'], ['🐰', 'con thỏ'], ['⭐', 'ngôi sao'],
+export const ITEMS = [['🐥', 'gà con'], ['🐟', 'con cá'], ['🍎', 'quả táo'], ['🌸', 'bông hoa'], ['🐰', 'con thỏ'], ['⭐', 'ngôi sao'],
   ['🎈', 'quả bóng bay'], ['🍓', 'quả dâu'], ['🐞', 'con bọ rùa'], ['🦋', 'con bướm'], ['🥕', 'củ cà rốt'], ['🍊', 'quả cam'], ['🦆', 'con vịt'], ['🚗', 'ô tô']];
 const PAIRS = [[['🐸', 'ếch'], ['🍃', 'lá sen']], [['🐰', 'thỏ'], ['🥕', 'cà rốt']], [['🐱', 'mèo'], ['🐟', 'cá']], [['🐝', 'ong'], ['🌼', 'hoa']],
   [['🐶', 'cún'], ['🦴', 'khúc xương']], [['🐿️', 'sóc'], ['🌰', 'hạt dẻ']], [['🐥', 'gà con'], ['🪱', 'con sâu']]];
 const WORDS = ['không', 'một', 'hai', 'ba', 'bốn', 'năm', 'sáu', 'bảy', 'tám', 'chín', 'mười'];
 
 // Lớp 1 phạm vi 10: tắt nút đặt tính / tính từng bước (calc: []).
-const L1 = (fn) => () => ({ calc: [], ...fn() });
-const mix1 = (list) => mix(list.map(([fn, w]) => [L1(fn), w]));
+export const L1 = (fn) => () => ({ calc: [], ...fn() });
+export const mix1 = (list) => mix(list.map(([fn, w]) => [L1(fn), w]));
 
 // 4 lựa chọn số gần đáp án, nằm trong [lo, hi].
-function near(ans, lo = 0, hi = 10) {
+export function near(ans, lo = 0, hi = 10) {
   const set = new Set([ans]);
   for (const d of shuffle([1, -1, 2, -2, 3, -3, 4, -4, 5, -5])) {
     if (set.size === 4) break;
@@ -24,12 +24,12 @@ function near(ans, lo = 0, hi = 10) {
   }
   return shuffle([...set]).map(String);
 }
-const numQ = (q, ans, lo, hi) => ({ ...q, choices: near(ans, lo, hi), answer: String(ans) });
+export const numQ = (q, ans, lo, hi) => ({ ...q, choices: near(ans, lo, hi), answer: String(ans) });
 const TF = ['Đúng', 'Sai'];
-const tf = (text, ok, explain, say) => ({ text, say, choices: TF, tf: true, answer: ok ? 'Đúng' : 'Sai', explain });
-const sign = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
+export const tf = (text, ok, explain, say) => ({ text, say, choices: TF, tf: true, answer: ok ? 'Đúng' : 'Sai', explain });
+export const sign = (a, b) => (a > b ? '>' : a < b ? '<' : '=');
 const signWord = { '>': 'lớn hơn', '<': 'bé hơn', '=': 'bằng' };
-const SIGNS = ['<', '=', '>'];
+export const SIGNS = ['<', '=', '>'];
 
 // ========== Chủ đề 1: Các số từ 0 đến 10 ==========
 const dem = {

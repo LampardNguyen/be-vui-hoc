@@ -125,7 +125,7 @@ export function mathWords(text) {
     .replace(/\?(?=\s*[+−=<>\d-])|(?<=[+−=<>-]\s*)\?/g, ' mấy ')
     .replace(/\s*\+\s*/g, ' cộng ').replace(/\s+[−-]\s+/g, ' trừ ')
     .replace(/\s*=\s*/g, ' bằng ').replace(/\s*>\s*/g, ' lớn hơn ').replace(/\s*<\s*/g, ' bé hơn ')
-    .replace(/[^\p{L}\p{N}\s.,:!]/gu, ' ')
+    .replace(/\bcm\b/g, ' xăng-ti-mét ').replace(/[^\p{L}\p{N}\s.,:!]/gu, ' ')
     .replace(/\s+/g, ' ').trim();
 }
 
