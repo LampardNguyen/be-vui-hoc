@@ -1,5 +1,20 @@
 # Nhật ký thay đổi
 
+## 2026-12-21 — Ếch nhảy lá sen: đồng hồ cá vàng quanh ếch
+
+- Vòng đếm ngược chuyển từ vòng sáng sang quanh lá sen ếch đang ngồi, rút ngắn dần theo thời gian.
+- Chú cá vàng dễ thương bơi ở đầu vòng, gần hết giờ thì bơi nhanh hơn; hết giờ cá nhảy lên quẫy nước 💦 làm ếch rơi "tõm", trả lời đúng thì cá lặn xuống.
+- Vòng sáng ở hàng lá chỉ còn báo vùng "Nhảy đẹp", không đếm giờ nữa.
+- Nâng ếch lên một chút (bottom 9%) để vòng đồng hồ không bị khuất ở đáy sông.
+- Dùng chung service worker v44 (chưa deploy).
+
+## 2026-12-20 — Ếch nhảy lá sen: chạm lá đúng là nhảy ngay
+
+- Bỏ điều kiện phải chờ lá đúng trôi vào vòng sáng: chạm lá đúng ở đâu ếch cũng nhảy ngay tới lá đó, bé không mất thời gian chờ.
+- Vòng sáng thành vùng thưởng: nhảy lúc lá đang trong vòng sáng được +5 ⭐ "Nhảy đẹp!".
+- Máy quay kéo ếch về khoảng giữa sông (25–75% bề ngang) sau mỗi cú nhảy.
+- Tăng service worker lên v44.
+
 ## 2026-12-20 — Toán lớp 1: thêm nhiều hình minh họa theo tranh SGK
 
 - File mới `js/topics/lop1-pics.js`: vẽ đồ dùng học tập thật (bút chì, bút sáp, bút mực, thước, tẩy, bút lông, bàn chải, tua vít, hộp bút), thước cm, que tính bó chục, bảng Chục – Đơn vị, chim cánh cụt / bể cá mang số, chuỗi hạt, tranh bài toán có lời, đồ vật mang phép tính, chuỗi tính.

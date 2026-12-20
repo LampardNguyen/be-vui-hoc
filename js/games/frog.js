@@ -1,4 +1,5 @@
-// Trò Ếch nhảy lá sen: lá sen mang đáp án trôi ngang sông, chạm lá đúng khi nó trôi vào vòng sáng.
+// Trò Ếch nhảy lá sen: lá sen mang đáp án trôi ngang sông, chạm lá đúng là ếch nhảy ngay tới lá đó.
+// Lá đang trong vòng sáng lúc chạm thì được thưởng "Nhảy đẹp".
 // Chơi không giới hạn tới khi hết mạng. Mỗi câu có giới hạn thời gian: lá dưới chân ếch chìm dần,
 // hết giờ thì ếch rơi "tõm" xuống nước. Trả lời đúng thì lá trôi nhanh hơn, thời gian ngắn lại.
 import { h, topBar, confetti, wait, onLeave } from '../ui/widgets.js';
@@ -8,6 +9,7 @@ import { play } from '../sound.js';
 import { backFor, saveBest, gameResult, level, giftBag } from './common.js';
 
 const COMBO = 5;
+const NICE = 5; // điểm thưởng khi nhảy lúc lá đúng đang trong vòng sáng
 
 // Lá sen nhìn từ trên xuống: có khe chữ V, gân lá toả từ tâm.
 const PAD_SVG = `<svg class="pad-art" viewBox="0 0 100 100" aria-hidden="true">
@@ -39,6 +41,17 @@ const FROG_SVG = `<svg viewBox="-70 -60 140 135" aria-hidden="true">
   <ellipse cx="-38" cy="10" rx="10" ry="6" fill="#ff9eb5"/><ellipse cx="38" cy="10" rx="10" ry="6" fill="#ff9eb5"/>
   <path d="M-16 8 Q0 24 16 8" stroke="#2b2b3a" stroke-width="4" fill="none" stroke-linecap="round"/>
   <g class="legs-sit" fill="#4caf50"><ellipse cx="-20" cy="58" rx="14" ry="8"/><ellipse cx="20" cy="58" rx="14" ry="8"/></g>
+</svg>`;
+
+// Cá vàng tròn dễ thương nhìn ngang, quay đầu sang trái.
+const FISH_SVG = `<svg viewBox="0 0 60 40" aria-hidden="true">
+  <path d="M40 20 L58 7 Q54 20 58 33 Z" fill="#ff7f11"/>
+  <path d="M22 7 Q30 0 36 8 Z" fill="#ff7f11"/>
+  <ellipse cx="25" cy="20" rx="20" ry="14" fill="#ffa62b"/>
+  <ellipse cx="27" cy="25" rx="11" ry="6" fill="#ffd28a" opacity=".7"/>
+  <circle cx="14" cy="16" r="5" fill="#fff"/><circle cx="13" cy="16" r="3" fill="#2b2b3a"/><circle cx="12" cy="15" r="1" fill="#fff"/>
+  <ellipse cx="18" cy="24" rx="4" ry="2.5" fill="#ff9eb5"/>
+  <path d="M6 22 Q9 25 12 23" stroke="#2b2b3a" stroke-width="1.6" fill="none" stroke-linecap="round"/>
 </svg>`;
 
 // Lá sen bấm được (hình + số ở giữa).
@@ -88,8 +101,12 @@ export function frogScreen(key = 'mix') {
   frog.insertAdjacentHTML('afterbegin', FROG_SVG);
   const basePad = h('div', { class: 'base-pad' });
   basePad.innerHTML = PAD_SVG;
+  // Đồng hồ quanh lá dưới chân ếch: vòng rút ngắn dần, cá vàng bơi ở đầu vòng.
+  const fish = h('div', { class: 'fish' }, h('span', { class: 'fish-splash' }, '💦'));
+  fish.insertAdjacentHTML('afterbegin', FISH_SVG);
+  const timer = h('div', { class: 'fish-timer' }, h('div', { class: 'fish-ring' }), h('div', { class: 'fish-orbit' }, fish));
   // "Máy quay" đi theo ếch: cả cảnh trượt lên sau mỗi cú nhảy.
-  const scene = h('div', { class: 'scene' }, decoLane, basePad, lane, frog);
+  const scene = h('div', { class: 'scene' }, decoLane, basePad, timer, lane, frog);
   const river = h('div', { class: 'river' }, scene, tip);
   const root = h('div', { class: 'screen game' },
     topBar('🐸 Ếch nhảy lá sen', backFor(key)),
@@ -162,6 +179,9 @@ export function frogScreen(key = 'mix') {
     const sr = scene.getBoundingClientRect(), fr = frog.getBoundingClientRect();
     basePad.style.cssText = `width:${padW}px;height:${padW}px;left:${fr.left - sr.left + fr.width / 2 - padW / 2}px;top:${fr.top - sr.top + fr.height * 0.6 - padW / 2}px`;
     basePad.className = 'base-pad';
+    const tw = padW * 1.4;
+    timer.style.cssText = `width:${tw}px;height:${tw}px;left:${parseFloat(basePad.style.left) - (tw - padW) / 2}px;top:${parseFloat(basePad.style.top) - (tw - padW) / 2}px`;
+    timer.className = 'fish-timer';
     for (const l of [lane, decoLane]) { l.classList.remove('enter'); void l.offsetWidth; l.classList.add('enter'); }
     start = performance.now();
     last = start;
@@ -186,8 +206,13 @@ export function frogScreen(key = 'mix') {
     // Thời gian trôi qua: lá dưới chân chìm dần, vòng sáng đếm lùi, gần hết giờ thì ếch run.
     const t = Math.min(1, (now - start) / 1000 / T);
     basePad.style.setProperty('--p', t);
-    reach.style.setProperty('--left', `${(1 - t) * 360}deg`);
+    // Cá bơi ngược chiều kim đồng hồ ở đầu vòng, luôn giữ thẳng lưng và quay đầu theo hướng bơi.
+    const a = (1 - t) * 360;
+    timer.style.setProperty('--left', `${a}deg`);
+    fish.style.rotate = `${-a}deg`;
+    fish.style.scale = Math.cos(a * Math.PI / 180) >= 0 ? '1 1' : '-1 1';
     frog.classList.toggle('nervous', t > 0.7);
+    timer.classList.toggle('fast', t > 0.7);
     if (t >= 1) return timeout();
     raf = requestAnimationFrame(tick);
   }
@@ -208,6 +233,8 @@ export function frogScreen(key = 'mix') {
     play('bad');
     const shielded = hurt();
     frog.classList.remove('nervous');
+    // Cá vàng nhảy lên quẫy đuôi té nước, ếch rơi "tõm".
+    timer.classList.add('splash');
     frog.classList.add('splash');
     basePad.classList.add('sunk');
     pads.find((o) => o.value === q.answer).el.classList.add('hint');
@@ -238,17 +265,15 @@ export function frogScreen(key = 'mix') {
       say(shielded ? '🛡️ Khiên đã bảo vệ con! Tìm lá đang nhấp nháy nhé' : 'Ộp, không phải lá này! Tìm lá đang nhấp nháy nhé 🍃');
       return;
     }
-    if (!inReach(p)) {
-      say('Đúng rồi! Chờ lá trôi vào vòng sáng rồi chạm nhé ✨');
-      return;
-    }
+    const nice = inReach(p);
     busy = true;
     cancelAnimationFrame(raf);
+    timer.classList.add('dive');
     const ms = performance.now() - start;
     if (!missed) src.record(q, true, ms);
     combo = missed ? 0 : combo + 1;
     const bonus = combo > 0 && combo % COMBO === 0;
-    score += bag.points(10 + Math.max(0, Math.round((T * 1000 - ms) / 500)) + (bonus ? 20 : 0));
+    score += bag.points(10 + Math.max(0, Math.round((T * 1000 - ms) / 500)) + (bonus ? 20 : 0) + (nice ? NICE : 0));
     jumps++;
     frog.classList.remove('nervous');
 
@@ -259,20 +284,23 @@ export function frogScreen(key = 'mix') {
     pads.filter((o) => o !== p).forEach((o) => o.el.classList.add('sink'));
     play('pop'); play('good');
     if (bonus) { say(`Chuỗi ${combo} câu đúng! +20 ⭐`); confetti(15); }
+    else if (nice) say(`Nhảy đẹp! +${NICE} ⭐`);
     if (hasGift && bag.open(river, lives, LIVES) === 'heart') lives++;
     hud();
     if (hasGift) await wait(1300);
     if (over) return;
 
-    // Máy quay chỉ đi lên theo ếch; ếch giữ vị trí vòng sáng vừa nhảy tới (nắn nhẹ cho lá về đúng tâm vòng).
+    // Máy quay đi theo ếch: ếch giữ chỗ vừa nhảy tới, nhưng kéo về trong khoảng 25–75% bề ngang
+    // (lá đúng có thể đang ở sát mép sông).
     const W = scene.clientWidth;
+    const nx = Math.min(0.75, Math.max(0.25, fx + dx / W));
     scene.style.transition = 'translate .5s ease-in-out';
-    scene.style.translate = `${(rx - fx) * W - dx}px ${-dy}px`;
+    scene.style.translate = `${(nx - fx) * W - dx}px ${-dy}px`;
     await wait(520);
     if (over) return;
     scene.style.transition = 'none';
     scene.style.translate = '';
-    fx = rx;
+    fx = nx;
     frog.style.transition = 'none';
     frog.style.translate = '';
     void frog.offsetWidth;
