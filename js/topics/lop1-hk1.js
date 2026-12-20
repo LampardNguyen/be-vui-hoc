@@ -1,7 +1,8 @@
 // Toán lớp 1 – học kỳ 1 (SGK Kết nối tri thức, tập 1). Chương = chủ đề, phần = bài.
 // Câu hỏi: { text, say? (câu đọc to, mặc định đọc text), svg?, choices, answer, explain } — xem js/ui/kinds.js.
 import { rnd, pickOne, shuffle, mix, gq } from './util.js';
-import { things, twoGroups, pairRows, twoRows, dice, train, sticks, cards } from './lop1-draw.js';
+import { things, twoGroups, pairRows, twoRows, dice, train, sticks, cards, flatSvg, flatField, shapeRow, houses, row, table, trafficLight } from './lop1-draw.js';
+import { svg, box, cubeStack, COLORS } from './draw.js';
 
 // Đồ vật để đếm: [emoji, tên].
 const ITEMS = [['🐥', 'gà con'], ['🐟', 'con cá'], ['🍎', 'quả táo'], ['🌸', 'bông hoa'], ['🐰', 'con thỏ'], ['⭐', 'ngôi sao'],
@@ -277,4 +278,134 @@ export const congTru10 = {
   },
 };
 
-export const LOP1_HK1 = [so10, congTru10];
+// ========== Chủ đề 2: Làm quen với một số hình phẳng ==========
+const SHAPES = ['circle', 'square', 'tri', 'rect'];
+const SNAME = { circle: 'hình tròn', square: 'hình vuông', tri: 'hình tam giác', rect: 'hình chữ nhật' };
+const cap = (t) => t[0].toUpperCase() + t.slice(1);
+const SHAPE_OBJ = [['🕐', 'cái đồng hồ', 'circle'], ['🍪', 'cái bánh quy', 'circle'], ['📀', 'đĩa DVD', 'circle'], ['🛞', 'bánh xe', 'circle'],
+  ['⚠️', 'biển báo', 'tri'], ['🍕', 'miếng bánh pi-za', 'tri'], ['📐', 'cái ê-ke', 'tri'],
+  ['🖼️', 'khung tranh', 'rect'], ['📱', 'điện thoại', 'rect'], ['🚪', 'cánh cửa', 'rect'], ['📗', 'bìa sách', 'rect'],
+  ['🧇', 'cái bánh quế', 'square'], ['🔲', 'viên gạch hoa', 'square']];
+
+const hinhPhang = {
+  id: 'l1-hinh-phang', title: 'Hình vuông, tròn, tam giác, chữ nhật', emoji: '🔺', read: true,
+  tips: ['Hình tròn tròn xoe như cái đĩa.', 'Hình tam giác có 3 cạnh, như miếng bánh pi-za.', 'Hình vuông có 4 cạnh dài bằng nhau.', 'Hình chữ nhật có 2 cạnh dài và 2 cạnh ngắn, như cánh cửa.'],
+  make: mix1([
+    [() => {   // Chạm tất cả hình cùng loại
+      const want = pickOne(SHAPES), n = rnd(2, 3);
+      const types = shuffle([...Array(n).fill(want), ...shuffle(SHAPES.filter((t) => t !== want).flatMap((t) => [t, t])).slice(0, 8 - n)]);
+      const correct = types.map((t, i) => `${i}:${t}`).filter((k) => k.endsWith(`:${want}`));
+      return { kind: 'pick', text: `Chạm vào tất cả các ${SNAME[want]} rồi bấm Xong`, svg: flatField(types), pick: { multi: true, correct }, show: `${correct.length} ${SNAME[want]}`, explain: `Có ${correct.length} ${SNAME[want]}.` };
+    }, 3],
+    [() => {   // Đây là hình gì?
+      const t = pickOne(SHAPES);
+      return { text: 'Đây là hình gì?', svg: flatSvg(t, pickOne(COLORS)), choices: shuffle(SHAPES).map((x) => cap(SNAME[x])), answer: cap(SNAME[t]), explain: `Đây là ${SNAME[t]}.` };
+    }, 2],
+    [() => {   // Đồ vật có dạng hình gì?
+      const [e, name, t] = pickOne(SHAPE_OBJ);
+      return { text: `${cap(name)} ${e} có dạng hình gì?`, choices: shuffle(SHAPES).map((x) => cap(SNAME[x])), answer: cap(SNAME[t]), explain: `${cap(name)} có dạng ${SNAME[t]}.` };
+    }, 2],
+    [() => {   // Đếm hình trong hình ghép
+      const list = Array.from({ length: rnd(1, 2) }, () => ({ body: pickOne(['square', 'rect']), windows: rnd(0, 2) }));
+      const count = { tri: list.length, square: list.filter((x) => x.body === 'square').length, rect: list.filter((x) => x.body === 'rect').length, circle: list.reduce((n, x) => n + x.windows, 0) };
+      const t = pickOne(SHAPES);
+      return numQ({ text: `Trong hình có mấy ${SNAME[t]}?`, svg: houses(list), explain: `Có ${count.tri} hình tam giác, ${count.square} hình vuông, ${count.rect} hình chữ nhật, ${count.circle} hình tròn.` }, count[t], 0, 6);
+    }, 2],
+    [() => {   // Quy luật dãy hình
+      const unit = shuffle(SHAPES).slice(0, rnd(2, 3)).map((t, i) => ({ type: t, fill: COLORS[(i * 2 + 1) % COLORS.length] }));
+      const len = unit.length * 3, k = rnd(unit.length, len - 1);
+      const items = Array.from({ length: Math.min(len, 8) }, (_, i) => (i === Math.min(k, 7) ? '?' : unit[i % unit.length]));
+      const ans = unit[Math.min(k, 7) % unit.length];
+      const opts = shuffle(SHAPES.filter((t) => t !== ans.type)).slice(0, 2).map((t) => ({ type: t, fill: ans.fill })).concat(ans);
+      const order = shuffle(opts);
+      return { text: 'Hình thích hợp đặt vào dấu "?" là hình nào?', say: 'Hình thích hợp đặt vào chỗ trống là hình nào?', svg: shapeRow(items),
+        choices: order.map((o, i) => ({ value: 'ABC'[i], label: 'ABC'[i], svg: flatSvg(o.type, o.fill) })), answer: 'ABC'[order.indexOf(ans)], explain: `Dãy hình lặp lại: ${unit.map((u) => SNAME[u.type]).join(', ')}.` };
+    }, 2],
+  ]),
+  game() {
+    const pool = [['🔺', 'hình tam giác'], ['🔵', 'hình tròn'], ['🟩', 'hình vuông']], [e, name] = pickOne(pool), n = rnd(1, 5);
+    const list = shuffle([...Array(n).fill(e), ...Array.from({ length: rnd(2, 4) }, () => pickOne(pool.filter((p) => p[0] !== e))[0])]);
+    return gq(list.join(''), n, [1, 2], `${list.join('')}: có mấy ${name}?`, `Có ${n} ${name}`);
+  },
+};
+
+// ========== Chủ đề 4: Hình khối, vị trí ==========
+const SOLID_OBJ = [['🎲', 'con xúc xắc', 'cube'], ['🧊', 'cục đá', 'cube'], ['🎁', 'hộp quà', 'cube'],
+  ['📦', 'thùng các-tông', 'box'], ['🧱', 'viên gạch', 'box'], ['🧃', 'hộp sữa', 'box'], ['🧰', 'hộp đồ nghề', 'box']];
+const KNAME = { cube: 'Khối lập phương', box: 'Khối hộp chữ nhật' };
+const ANIMALS = [['🐰', 'thỏ'], ['🐢', 'rùa'], ['🐱', 'mèo'], ['🐶', 'cún'], ['🐥', 'gà con'], ['🐸', 'ếch'], ['🐼', 'gấu trúc']];
+const TH = ['thứ nhất', 'thứ hai', 'thứ ba', 'thứ tư', 'thứ năm'];
+
+const hinhKhoi = {
+  id: 'l1-hinh-khoi', title: 'Hình khối và vị trí', emoji: '🧊', read: true,
+  tips: ['Khối lập phương như con xúc xắc 🎲: các mặt đều là hình vuông.', 'Khối hộp chữ nhật như viên gạch 🧱, hộp sữa.', 'Trên – dưới, trước – sau, trái – phải: nhìn kỹ vị trí của từng đồ vật.'],
+  make: mix1([
+    [() => {   // Đây là khối gì?
+      const cube = Math.random() < 0.5, s = rnd(70, 90);
+      return { text: 'Đây là khối gì?', svg: svg(cube ? box(s, s, s, 150, 110, pickOne(COLORS)) : box(rnd(130, 160), rnd(50, 70), rnd(50, 70), 150, 110, pickOne(COLORS))), choices: [KNAME.cube, KNAME.box], answer: cube ? KNAME.cube : KNAME.box, explain: cube ? 'Các mặt đều là hình vuông → khối lập phương.' : 'Dài hơn, dẹt hơn → khối hộp chữ nhật.' };
+    }, 2],
+    [() => {   // Chạm khối lập phương
+      const types = shuffle([...Array(rnd(2, 3)).fill('cube'), ...Array(3).fill('box')]);
+      const body = types.map((t, i) => {
+        const cx = 55 + (i % 3) * 95, cy = 62 + Math.floor(i / 3) * 100, s = rnd(42, 50);
+        const inner = t === 'cube' ? box(s, s, s, cx, cy, COLORS[i]) : box(s + rnd(22, 30), s - rnd(16, 22), rnd(20, 30), cx, cy, COLORS[i]);
+        return `<g data-k="${i}:${t}">${inner}<rect x="${cx - 47}" y="${cy - 50}" width="94" height="100" fill="transparent"/></g>`;
+      }).join('');
+      const correct = types.map((t, i) => `${i}:${t}`).filter((k) => k.endsWith(':cube'));
+      return { kind: 'pick', text: 'Chạm vào tất cả các khối lập phương rồi bấm Xong', svg: svg(body, `0 0 300 ${types.length > 3 ? 215 : 115}`), pick: { multi: true, correct }, show: `${correct.length} khối lập phương`, explain: 'Khối lập phương nhìn vuông vức mọi phía, như con xúc xắc.' };
+    }, 1],
+    [() => {   // Đồ vật dạng khối gì
+      const [e, name, t] = pickOne(SOLID_OBJ);
+      return { text: `${cap(name)} ${e} có dạng khối gì?`, choices: [KNAME.cube, KNAME.box], answer: KNAME[t], explain: `${cap(name)} có dạng ${KNAME[t].toLowerCase()}.` };
+    }, 1],
+    [() => {   // Đếm khối lập phương nhỏ
+      const heights = [[...Array(rnd(2, 4))].map(() => rnd(1, 3))], total = heights[0].reduce((a, b) => a + b, 0);
+      return numQ({ text: 'Có tất cả mấy khối lập phương nhỏ?', svg: cubeStack(heights), explain: `Đếm từng cột: ${heights[0].join(' + ')} = ${total}.` }, total, 1, 12);
+    }, 2],
+    [() => {   // Vị trí thứ mấy, ngay bên trái/phải
+      const list = shuffle(ANIMALS).slice(0, rnd(3, 5)), k = rnd(0, list.length - 1), [e, name] = list[k], q = rnd(0, 1);
+      if (q === 0) {
+        const fromLeft = Math.random() < 0.6, pos = fromLeft ? k : list.length - 1 - k;
+        return { text: `Từ ${fromLeft ? 'trái sang phải' : 'phải sang trái'}, con ${name} ${e} ở vị trí thứ mấy?`, svg: row(list.map((x) => x[0])), choices: TH.slice(0, list.length), answer: TH[pos], explain: `Đếm từ bên ${fromLeft ? 'trái' : 'phải'}: con ${name} ở vị trí ${TH[pos]}.` };
+      }
+      const right = k < list.length - 1 && (k === 0 || Math.random() < 0.5), j = right ? k + 1 : k - 1;
+      return { text: `Con nào ở ngay bên ${right ? 'phải' : 'trái'} con ${name} ${e}?`, svg: row(list.map((x) => x[0])), choices: list.filter((_, i) => i !== k).map((x) => `${x[0]} ${cap(x[1])}`), answer: `${list[j][0]} ${cap(list[j][1])}`, explain: `Bên ${right ? 'phải' : 'trái'} con ${name} là con ${list[j][1]}.` };
+    }, 3],
+    [() => {   // Toa tàu: trước, sau, ở giữa
+      const n = rnd(4, 5), k = rnd(2, n - 1), q = rnd(0, 2);
+      const svgT = train(Array.from({ length: n }, (_, i) => String(i + 1)));
+      if (q === 0) return numQ({ text: `Toa nào ở ngay trước toa ${k + 1}?`, say: `Toa số mấy ở ngay trước toa ${k + 1}?`, svg: svgT, explain: `Đầu tàu ở bên trái, toa ${k} ở ngay trước toa ${k + 1}.` }, k, 1, n);
+      if (q === 1) return numQ({ text: `Toa nào ở ngay sau toa ${k - 1}?`, say: `Toa số mấy ở ngay sau toa ${k - 1}?`, svg: svgT, explain: `Toa ${k} ở ngay sau toa ${k - 1}.` }, k, 1, n);
+      return numQ({ text: `Toa nào ở giữa toa ${k - 1} và toa ${k + 1}?`, say: `Toa số mấy ở giữa toa ${k - 1} và toa ${k + 1}?`, svg: svgT, explain: `Toa ${k} ở giữa.` }, k, 1, n);
+    }, 2],
+    [() => {   // Trên – dưới
+      const [[e1, n1], [e2, n2]] = shuffle(ANIMALS).slice(0, 2), up = Math.random() < 0.5;
+      if (Math.random() < 0.3) {
+        const [pos, color] = pickOne([['trên cùng', 'Màu đỏ'], ['ở giữa', 'Màu vàng'], ['dưới cùng', 'Màu xanh']]);
+        return { text: `Đèn ${pos} của đèn giao thông màu gì?`, svg: trafficLight(), choices: ['Màu đỏ', 'Màu vàng', 'Màu xanh'], answer: color, explain: 'Đèn giao thông: đỏ ở trên cùng, vàng ở giữa, xanh ở dưới cùng.' };
+      }
+      return { text: `Con gì ở ${up ? 'trên' : 'dưới'} bàn?`, svg: table(e1, e2), choices: [`${e1} ${cap(n1)}`, `${e2} ${cap(n2)}`], answer: up ? `${e1} ${cap(n1)}` : `${e2} ${cap(n2)}`, explain: `Con ${n1} ở trên bàn, con ${n2} ở dưới bàn.` };
+    }, 2],
+  ]),
+  game() {
+    const n = rnd(1, 5), list = shuffle([...Array(n).fill('🧊'), ...Array(rnd(2, 4)).fill('🧱')]);
+    return gq(list.join(''), n, [1, 2], `${list.join('')}: có mấy cục đá khối lập phương 🧊?`, `Có ${n} khối 🧊`);
+  },
+};
+
+// ========== Chủ đề 5: Ôn tập học kỳ 1 ==========
+const onHk1 = {
+  id: 'l1-on-hk1', title: 'Ôn tập học kỳ 1', emoji: '🏆', read: true,
+  tips: ['Ôn lại: đếm, so sánh các số đến 10.', 'Cộng, trừ trong phạm vi 10.', 'Nhận biết hình phẳng, hình khối và vị trí.'],
+  make: null,
+  game() { return pickOne([so10, congTru10, congTru10, hinhPhang, hinhKhoi]).game(); },
+};
+onHk1.make = mix([[so10.make, 2], [congTru10.make, 3], [hinhPhang.make, 1], [hinhKhoi.make, 1],
+  [L1(() => {   // Kết quả trên toa tàu: chọn toa có kết quả lớn nhất
+    const ops = Array.from({ length: 3 }, anyOp);
+    if (new Set(ops.map((o) => o[1])).size < 3) return onHk1.make.types[4]();
+    const best = ops.reduce((a, b) => (b[1] > a[1] ? b : a));
+    return { text: 'Toa tàu nào ghi phép tính có kết quả lớn nhất?', svg: train(ops.map((o) => o[0])), choices: ops.map((o) => o[0]), answer: best[0], explain: ops.map((o) => `${o[0]} = ${o[1]}`).join(', ') + '.' };
+  }), 1]]);
+
+export const LOP1_HK1 = [so10, hinhPhang, congTru10, hinhKhoi, onHk1];

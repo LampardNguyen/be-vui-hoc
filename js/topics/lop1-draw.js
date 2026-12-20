@@ -64,7 +64,7 @@ export function train(cars) {
   cars.forEach((c, i) => {
     const x = 70 + i * 62, blank = c === '?';
     body += `<rect x="${x}" y="30" width="56" height="50" rx="8" fill="${blank ? '#ffd166' : COLORS[(i + 2) % COLORS.length]}" stroke="${INK}" stroke-width="3"/>
-      ${label(x + 28, 56, c, 26)}<circle cx="${x + 14}" cy="88" r="8" fill="${INK}"/><circle cx="${x + 42}" cy="88" r="8" fill="${INK}"/>
+      ${label(x + 28, 56, c, c.length > 3 ? 15 : 26)}<circle cx="${x + 14}" cy="88" r="8" fill="${INK}"/><circle cx="${x + 42}" cy="88" r="8" fill="${INK}"/>
       <line x1="${x - 6}" y1="60" x2="${x}" y2="60" stroke="${INK}" stroke-width="4"/>`;
   });
   return svg(body, `0 0 ${74 + cars.length * 62} 100`);
@@ -90,3 +90,63 @@ export function cards(list, cols = 4) {
   }).join('');
   return svg(body, `0 0 300 ${Math.ceil(list.length / cols) * (hgt + 10) + 2}`);
 }
+
+// ---------- Hình phẳng đứng thẳng (không xoay) cho lớp 1 ----------
+// type: circle | square | tri | rect. Trả về chuỗi hình tại tâm (cx, cy), cỡ s.
+export function flat(type, cx, cy, s, fill, cls = '') {
+  const st = `fill="${fill}" stroke="${INK}" stroke-width="3"${cls ? ` class="${cls}"` : ''}`, h2 = s / 2;
+  if (type === 'circle') return `<circle cx="${cx}" cy="${cy}" r="${r1(h2 * 0.9)}" ${st}/>`;
+  if (type === 'square') return `<rect x="${r1(cx - h2 * 0.8)}" y="${r1(cy - h2 * 0.8)}" width="${r1(s * 0.8)}" height="${r1(s * 0.8)}" ${st}/>`;
+  if (type === 'rect') return `<rect x="${r1(cx - h2)}" y="${r1(cy - h2 * 0.5)}" width="${s}" height="${r1(h2)}" ${st}/>`;
+  return `<polygon points="${cx},${r1(cy - h2 * 0.85)} ${r1(cx + h2 * 0.95)},${r1(cy + h2 * 0.75)} ${r1(cx - h2 * 0.95)},${r1(cy + h2 * 0.75)}" ${st}/>`;
+}
+export const flatSvg = (type, fill) => svg(flat(type, 50, 50, 80, fill), '0 0 100 100');
+
+// Bãi hình chạm được (dạng 'pick'), data-k = 'i:type'; chọn thì hình đổi màu (.vis).
+export function flatField(types) {
+  const cols = 4, cw = 75, ch = 80;
+  const body = types.map((t, i) => {
+    const cx = (i % cols) * cw + cw / 2, cy = Math.floor(i / cols) * ch + ch / 2, s = t === 'rect' ? 66 : 56;
+    return `<g data-k="${i}:${t}">${flat(t, cx, cy, s, COLORS[(i * 2) % COLORS.length], 'vis')}<rect x="${cx - cw / 2}" y="${cy - ch / 2}" width="${cw}" height="${ch}" fill="transparent"/></g>`;
+  }).join('');
+  return svg(body, `0 0 300 ${Math.ceil(types.length / cols) * ch}`);
+}
+
+// Dãy hình theo quy luật, ô '?' là chỗ trống: items = [{ type, fill } | '?'].
+export function shapeRow(items) {
+  const body = items.map((it, i) => (it === '?'
+    ? `<rect x="${i * 62 + 8}" y="8" width="46" height="46" rx="10" fill="#fff3c4" stroke="${INK}" stroke-width="2" stroke-dasharray="5 4"/>${label(i * 62 + 31, 32, '?', 30)}`
+    : flat(it.type, i * 62 + 31, 31, 48, it.fill))).join('');
+  return svg(body, `0 0 ${items.length * 62} 62`);
+}
+
+// Hình ghép như trong sách: dãy nhà (mái tam giác, thân vuông/chữ nhật, cửa sổ tròn) — đếm từng loại hình.
+export function houses(list) {
+  // list: [{ roof: 'tri', body: 'square'|'rect', windows: 0–2 }]
+  let body = '';
+  list.forEach((hs, i) => {
+    const cx = 60 + i * 110;
+    body += flat('tri', cx, 52, 92, COLORS[(i * 3) % COLORS.length]);
+    body += hs.body === 'square' ? flat('square', cx, 118, 90, '#4cc9f0') : flat('rect', cx, 118, 96, '#90be6d');
+    for (let w = 0; w < hs.windows; w++) body += flat('circle', cx + (hs.windows === 1 ? 0 : w ? 18 : -18), 118, 26, '#ffd166');
+  });
+  return svg(body, `0 0 ${list.length * 110 + 10} 160`);
+}
+
+// Hàng đồ vật/con vật từ trái sang phải (hỏi vị trí), có mũi tên chỉ hướng.
+export function row(emojis) {
+  const body = emojis.map((e, i) => label(i * 64 + 32, 40, e, 44)).join('') +
+    `${label(22, 86, 'Trái', 16)}${label(emojis.length * 64 - 22, 86, 'Phải', 16)}<line x1="48" y1="86" x2="${emojis.length * 64 - 52}" y2="86" stroke="#c9cfdb" stroke-width="3" stroke-dasharray="6 6"/>`;
+  return svg(body, `0 0 ${emojis.length * 64} 100`);
+}
+
+// Cái bàn: một đồ vật trên bàn, một đồ vật dưới gầm bàn.
+export function table(top, under) {
+  return svg(`<rect x="40" y="70" width="220" height="16" rx="6" fill="#c68b59" stroke="${INK}" stroke-width="3"/>
+    <rect x="56" y="86" width="14" height="96" fill="#c68b59" stroke="${INK}" stroke-width="3"/><rect x="230" y="86" width="14" height="96" fill="#c68b59" stroke="${INK}" stroke-width="3"/>
+    ${label(150, 44, top, 48)}${label(150, 150, under, 48)}`, '0 0 300 190');
+}
+
+// Đèn giao thông: đỏ trên, vàng giữa, xanh dưới.
+export const trafficLight = () => svg(`<rect x="110" y="6" width="80" height="210" rx="20" fill="${INK}"/>
+  <circle cx="150" cy="44" r="26" fill="#e63946"/><circle cx="150" cy="111" r="26" fill="#ffd166"/><circle cx="150" cy="178" r="26" fill="#06d6a0"/>`, '60 0 180 222');

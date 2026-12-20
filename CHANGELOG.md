@@ -1,5 +1,12 @@
 # Nhật ký thay đổi
 
+## 2026-12-20 — Toán lớp 1 (đợt 2): hình phẳng, hình khối & vị trí, ôn tập học kỳ 1
+
+- Chương Hình vuông, tròn, tam giác, chữ nhật: chạm tất cả hình cùng loại, đây là hình gì, đồ vật có dạng hình gì, đếm hình trong ngôi nhà ghép, quy luật dãy hình.
+- Chương Hình khối và vị trí: khối lập phương / hộp chữ nhật, đếm khối xếp chồng, vị trí thứ mấy từ trái/phải, ngay bên trái/phải, toa tàu trước – sau – ở giữa, trên – dưới bàn, đèn giao thông.
+- Chương Ôn tập học kỳ 1: trộn các chương học kỳ 1 + dạng toa tàu có phép tính lớn nhất.
+- Hình mới trong `lop1-draw.js`: hình phẳng đứng thẳng, bãi hình chạm được, dãy hình, ngôi nhà ghép, hàng con vật, cái bàn, đèn giao thông.
+
 ## 2026-12-20 — Toán lớp 1 (đợt 1): khung lớp 1, số 0–10, cộng trừ trong 10
 
 - Trang chủ: tab Lớp 1 / Lớp 3 bấm được, nhớ lớp đã chọn (`settings.grade`); thanh tiến độ môn lớp 1 tính theo sao.

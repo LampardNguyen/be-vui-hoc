@@ -33,7 +33,7 @@ sai → giải thích + hỏi lại; xong → sao (lưu `state.topics`). Hình h
 ## Task 4 — Toán lớp 1 (SGK Kết nối tri thức)
 Kế hoạch chi tiết: `graphify/lop1.md`. Chương = chủ đề, phần = bài; lớp 1 tự đọc đề.
 - [x] 4.1 Đợt 1: khung lớp 1 (tab lớp, môn toan1, quay lại đúng môn, đọc đề), Các số 0–10, Cộng trừ trong phạm vi 10
-- [ ] 4.2 Đợt 2: Hình phẳng, Hình khối & vị trí, Ôn tập học kỳ 1
+- [x] 4.2 Đợt 2: Hình phẳng, Hình khối & vị trí, Ôn tập học kỳ 1
 - [ ] 4.3 Đợt 3: Số đến 100, Độ dài, Cộng trừ trong 100 (không nhớ), Giờ & lịch, Ôn tập cuối năm
 
 ## Danh sách chương Toán lớp 3
