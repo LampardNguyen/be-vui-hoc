@@ -35,7 +35,7 @@
 - Kiểm thử: chép `js/` sang thư mục tạm, đổi đuôi `.mjs`, chạy node sinh vài nghìn câu mỗi chương để soát NaN, đáp án không có trong lựa chọn, trùng lựa chọn, đặt tính sai.
 
 ## Liên quan
-[[curriculum]] · [[games]] · [[routing]] · [[storage]] · [[practice-learn]]
+[[lop1]] · [[curriculum]] · [[games]] · [[routing]] · [[storage]] · [[practice-learn]]
 
 ## Chế độ dev (xem các dạng)
 - `js/screens/dev.js`: chỉ bật khi URL có `?dev=1` (không lưu, mặc định tắt), `initDev()` gọi trong `js/app.js`, route `#/dev/<id>`.

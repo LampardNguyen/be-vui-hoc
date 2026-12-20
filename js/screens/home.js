@@ -1,7 +1,7 @@
 import { h, topBar, starsText } from '../ui/widgets.js';
 import { TABLES, ISLANDS, factsOf } from '../facts.js';
 import { tableProgress, isMastered } from '../leitner.js';
-import { currentStreak } from '../storage.js';
+import { currentStreak, state, save } from '../storage.js';
 import { GRADES, findSubject } from '../curriculum.js';
 import { topicStars } from './topic.js';
 import { pet, earnedStickers, STICKERS, takeNewStickers, newStickerPopup } from './rewards.js';
@@ -31,6 +31,13 @@ function cuuChuongRatio() {
   return factsOf(TABLES).filter(isMastered).length / factsOf(TABLES).length;
 }
 
+// Tiến độ môn (0–1): Toán lớp 3 tính theo bảng cửu chương, môn khác theo tổng sao các chương đã có bài.
+function subjectRatio(s) {
+  if (s.id === 'toan3') return cuuChuongRatio();
+  const ready = s.groups.flatMap((g) => g.topics).filter((t) => t.href);
+  return ready.length ? ready.reduce((n, t) => n + topicStars(t.id), 0) / (3 * ready.length) : 0;
+}
+
 function soonToast() {
   const t = h('div', { class: 'toast' }, '🌱 Sắp có rồi, con chờ nhé!');
   document.body.append(t);
@@ -39,11 +46,17 @@ function soonToast() {
 
 // Trang chủ: chọn lớp → môn học.
 export function homeScreen() {
-  const grade = GRADES[0];
+  const grade = GRADES.find((g) => g.id === state.settings.grade) || GRADES.find((g) => g.id === 'lop3');
   const totalStars = TABLES.reduce((s, t) => s + tableProgress(t).stars, 0);
   const myPet = pet();
   const fresh = takeNewStickers();
   if (fresh.length) setTimeout(() => newStickerPopup(fresh), 500);
+
+  const pickGrade = (e, g) => {
+    state.settings.grade = g.id;
+    save();
+    e.currentTarget.closest('.screen').replaceWith(homeScreen());
+  };
 
   return h('div', { class: 'screen home' },
     h('header', { class: 'home-head' },
@@ -60,7 +73,7 @@ export function homeScreen() {
       h('span', { class: 'chip' }, `🎁 ${earnedStickers().length}/${STICKERS.length}`),
     ),
     h('div', { class: 'grade-tabs' },
-      GRADES.map((g) => h('span', { class: `grade-tab${g === grade ? ' on' : ''}` }, `🎒 ${g.name}`)),
+      GRADES.map((g) => h('button', { class: `grade-tab${g === grade ? ' on' : ''}`, onclick: (e) => pickGrade(e, g) }, `🎒 ${g.name}`)),
     ),
     h('h2', { class: 'section-title' }, '📚 Chọn môn học'),
     h('div', { class: 'subject-grid' },
@@ -75,7 +88,7 @@ export function homeScreen() {
           h('span', { class: 'subject-emoji' }, s.emoji),
           h('b', {}, s.name),
           ready
-            ? h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(cuuChuongRatio() * 100)}%` }))
+            ? h('span', { class: 'bar' }, h('i', { style: `width:${Math.round(subjectRatio(s) * 100)}%` }))
             : h('small', {}, '🔒 Sắp có'),
         );
       }),

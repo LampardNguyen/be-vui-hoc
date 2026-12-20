@@ -1,6 +1,30 @@
 // Cây chương trình học: lớp → môn → nhóm → chương. Chương có href là đã có bài, chưa có thì hiện "Sắp có".
 export const GRADES = [
   {
+    id: 'lop1', name: 'Lớp 1',
+    subjects: [
+      {
+        id: 'toan1', name: 'Toán', emoji: '🔢', color: '#06b6a4',
+        groups: [
+          { name: '📘 Học kỳ 1', topics: [
+            { id: 'l1-so-10', name: 'Các số từ 0 đến 10', emoji: '🔟', href: '#/topic/l1-so-10' },
+            { id: 'l1-hinh-phang', name: 'Hình vuông, tròn, tam giác, chữ nhật', emoji: '🔺' },
+            { id: 'l1-cong-tru-10', name: 'Cộng, trừ trong phạm vi 10', emoji: '➕', href: '#/topic/l1-cong-tru-10' },
+            { id: 'l1-hinh-khoi', name: 'Hình khối và vị trí', emoji: '🧊' },
+            { id: 'l1-on-hk1', name: 'Ôn tập học kỳ 1', emoji: '🏆' },
+          ] },
+          { name: '📗 Học kỳ 2', topics: [
+            { id: 'l1-so-100', name: 'Các số đến 100', emoji: '💯' },
+            { id: 'l1-do-dai', name: 'Độ dài và đo độ dài', emoji: '📏' },
+            { id: 'l1-cong-tru-100', name: 'Cộng, trừ trong phạm vi 100', emoji: '🧮' },
+            { id: 'l1-gio-lich', name: 'Giờ và lịch', emoji: '🕐' },
+            { id: 'l1-on-cuoi-nam', name: 'Ôn tập cuối năm', emoji: '🏅' },
+          ] },
+        ],
+      },
+    ],
+  },
+  {
     id: 'lop3', name: 'Lớp 3',
     subjects: [
       {
@@ -46,4 +70,12 @@ export function findSubject(id) {
     if (s) return { grade: g, subject: s };
   }
   return null;
+}
+
+// Id môn chứa chương (để nút quay lại về đúng môn); không thấy thì về môn Toán lớp 3.
+export function subjectOfTopic(id) {
+  for (const g of GRADES) {
+    for (const s of g.subjects) if (s.groups.some((gr) => gr.topics.some((t) => t.id === id))) return s.id;
+  }
+  return 'toan3';
 }

@@ -7,11 +7,13 @@ import { play } from '../sound.js';
 import { TOPICS } from '../topics/index.js';
 import { randomGameHash } from '../games/index.js';
 import { isDev } from './dev.js';
+import { sayMath } from '../speech.js';
+import { subjectOfTopic } from '../curriculum.js';
 
 const PRAISE = ['Giỏi quá!', 'Tuyệt vời!', 'Chính xác!', 'Siêu đỉnh!', 'Hay lắm!', 'Con thông minh quá!'];
 const RUNNERS = ['🐰', '🐢', '🦊', '🐼', '🐥', '🦄'];
 const QUESTIONS = 10;
-const BACK = '#/subject/toan3';
+const backOf = (id) => `#/subject/${subjectOfTopic(id)}`;
 
 export function topicStars(id) { return state.topics?.[id]?.best || 0; }
 
@@ -23,7 +25,7 @@ export function topicScreen(id) {
     h('a', { class: 'act-btn', href }, h('span', { class: 'act-emoji' }, emoji), h('b', {}, title), h('small', {}, sub));
   const ex = t.example?.();
   return h('div', { class: 'screen', style: '--c:#ff8c42' },
-    topBar(`${t.emoji} ${t.title}`, BACK),
+    topBar(`${t.emoji} ${t.title}`, backOf(id)),
     h('div', { class: 'island-hero' },
       h('span', { class: 'hero-emoji' }, t.emoji),
       h('div', {},
@@ -57,7 +59,7 @@ function tipsBox(tips) {
 export function quizScreen(id) {
   const [base, partId] = id.split('.');
   const topic = TOPICS[base], part = topic?.parts?.find((p) => p.id === partId);
-  if (!topic || (partId && !part)) { location.hash = BACK; return h('div'); }
+  if (!topic || (partId && !part)) { location.hash = backOf(base); return h('div'); }
   const t = part || topic;
   t.make.key = id;   // lưu túi dạng bài theo chương/phần
   const queue = Array.from({ length: QUESTIONS }, () => t.make());
@@ -98,7 +100,12 @@ export function quizScreen(id) {
     q = queue[i];
     hud();
     feedback.replaceChildren();
-    prompt.replaceChildren(h('p', {}, q.text), q.svg && q.kind !== 'pick' && q.kind !== 'paint' ? picture(q.svg) : '');
+    // Lớp 1 (topic.read): tự đọc đề, có nút 🔊 nghe lại.
+    const say = topic.read ? () => sayMath(q.say ?? q.text) : null;
+    prompt.replaceChildren(
+      h('p', {}, q.text, say ? h('button', { class: 'say-btn', 'aria-label': 'Nghe đề', onclick: say }, '🔊') : ''),
+      q.svg && q.kind !== 'pick' && q.kind !== 'paint' ? picture(q.svg) : '');
+    say?.();
     prompt.classList.remove('pop-in'); void prompt.offsetWidth; prompt.classList.add('pop-in');
     area.replaceChildren(renderKind(q, check, makePad));
   }

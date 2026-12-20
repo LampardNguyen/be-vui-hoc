@@ -8,7 +8,10 @@
 
 **Thêm chương mới:** làm màn hình, thêm route trong `js/app.js`, rồi gán `href` cho chương trong `GRADES` (chương không có `href` tự hiện "🔒 Sắp có" + toast). Tích vào `TODO.md`.
 
-**Lưu ý:** môn không có chương nào có `href` thì thẻ môn bị khoá. Tiến độ môn Toán hiện chỉ tính từ bảng cửu chương.
+**Chọn lớp:** `GRADES` có Lớp 1 (`toan1`) và Lớp 3 (`toan3`). Tab lớp ở trang chủ ghi `state.settings.grade` (mặc định `lop3`) rồi vẽ lại trang chủ.
+`subjectOfTopic(id)` tìm môn chứa chương → nút quay lại của màn chương/luyện (xem [[lop1]]).
+
+**Lưu ý:** môn không có chương nào có `href` thì thẻ môn bị khoá. Tiến độ môn: `toan3` theo bảng cửu chương, môn khác theo tổng sao các chương đã có bài.
 
 ## Liên quan
-[[routing]] · [[games]] · [[practice-learn]]
+[[routing]] · [[games]] · [[practice-learn]] · [[lop1]]

@@ -267,7 +267,7 @@ function order(q, done) {
       play('bad');
       mistakes++;
       shake(el);
-      hint.textContent = `💡 So hàng trăm trước, rồi hàng chục, hàng đơn vị. Số ${q.order.asc ? 'bé' : 'lớn'} nhất còn lại là ${sorted[i]}.`;
+      hint.textContent = `💡 ${sorted[0] >= 100 || sorted.at(-1) >= 100 ? 'So hàng trăm trước, rồi hàng chục, hàng đơn vị. ' : sorted[0] >= 10 || sorted.at(-1) >= 10 ? 'So hàng chục trước, rồi hàng đơn vị. ' : ''}Số ${q.order.asc ? 'bé' : 'lớn'} nhất còn lại là ${sorted[i]}.`;
     }
   }
   return h('div', {}, slotsRow, h('div', { class: 'order-cards' }, cards), hint);

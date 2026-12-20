@@ -119,6 +119,18 @@ export function speak(text) {
   speechSynthesis.speak(utter(text));
 }
 
+// Chuyển đề toán thành câu đọc được: ký hiệu → lời, bỏ emoji ("3 + ? = 5" → "3 cộng mấy bằng 5").
+export function mathWords(text) {
+  return String(text)
+    .replace(/\?(?=\s*[+−=<>\d-])|(?<=[+−=<>-]\s*)\?/g, ' mấy ')
+    .replace(/\s*\+\s*/g, ' cộng ').replace(/\s+[−-]\s+/g, ' trừ ')
+    .replace(/\s*=\s*/g, ' bằng ').replace(/\s*>\s*/g, ' lớn hơn ').replace(/\s*<\s*/g, ' bé hơn ')
+    .replace(/[^\p{L}\p{N}\s.,:!]/gu, ' ')
+    .replace(/\s+/g, ' ').trim();
+}
+
+export function sayMath(text) { speak(mathWords(text)); }
+
 export function sayFact(f, withAnswer = true) {
   if (!state.settings.voice) return;
   if (useClips()) playClips([factKeys(f, withAnswer)]);

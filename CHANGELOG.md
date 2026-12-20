@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2026-12-20 — Toán lớp 1 (đợt 1): khung lớp 1, số 0–10, cộng trừ trong 10
+
+- Trang chủ: tab Lớp 1 / Lớp 3 bấm được, nhớ lớp đã chọn (`settings.grade`); thanh tiến độ môn lớp 1 tính theo sao.
+- Môn Toán lớp 1 theo SGK Kết nối tri thức: 10 chủ đề chia Học kỳ 1 / Học kỳ 2 (chủ đề chưa làm hiện "Sắp có").
+- Chương Các số từ 0 đến 10 (4 phần: đếm số, nhiều hơn – ít hơn, so sánh số, mấy và mấy) và Cộng, trừ trong phạm vi 10 (phép cộng, phép trừ, bảng cộng trừ): câu ngẫu nhiên có hình đồ vật, xúc xắc, đoàn tàu số, que tính, thẻ chạm chọn.
+- Lớp 1 tự đọc đề bằng giọng nói + nút 🔊 nghe lại (theo công tắc giọng đọc ở trang bố mẹ).
+- Nút quay lại của chương về đúng môn (lớp 1 hoặc lớp 3); gợi ý bài sắp xếp số không nhắc "hàng trăm" khi số nhỏ.
+
 ## 2026-11-25 — Đồng hồ: nút 💡 Gợi ý cho mọi dạng
 
 - Nút 💡 Gợi ý 2 bước, đổi luôn đồng hồ trên đề: vòng số phút bên ngoài, kim ngắn tô cam, khoanh số kim dài chỉ.

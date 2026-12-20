@@ -8,6 +8,7 @@ File: `js/speech.js`, `js/sound.js`, `audio/vi/*.m4a`.
 - **Máy không có giọng `vi`** (vd iPad iPadOS 15): ghép file ghi sẵn `audio/vi/<khóa>.m4a` (số 0–100, `nhan`, `chia`, `bang`) bằng Web Audio, dùng chung `audioCtx()` của `sound.js`; cắt khoảng lặng hai đầu khi giải mã.
 - Tạo lại file: `say -v Linh -r 160 -o audio/vi/<khóa>.m4a --file-format=m4af --data-format=aac@22050 "<chữ>"` rồi `afconvert -f m4af -d aac -b 32000` để file nhỏ (~10 KB/file). Danh sách file nằm trong `FILES` của `sw.js`.
 - Bật/tắt: `state.settings.voice`.
+- Đọc đề lớp 1: `mathWords(text)` đổi `+ − = > <` và `?` (ô trống) thành lời, bỏ emoji; `sayMath(text)` = `speak(mathWords(text))`. Chỉ dùng Web Speech, **chưa có file ghi sẵn** → máy không có giọng `vi` sẽ không đọc đúng (xem [[lop1]]).
 
 ## Âm thanh
 - `play('good'|'fast'|'bad'|'pop'|'tap'|'win')` tạo tiếng bằng oscillator Web Audio, không cần file âm thanh. Bật/tắt: `settings.sound`.
