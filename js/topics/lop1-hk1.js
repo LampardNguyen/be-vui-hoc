@@ -2,7 +2,8 @@
 // Câu hỏi: { text, say? (câu đọc to, mặc định đọc text), svg?, choices, answer, explain } — xem js/ui/kinds.js.
 import { rnd, pickOne, shuffle, mix, gq } from './util.js';
 import { things, twoGroups, pairRows, twoRows, dice, train, sticks, cards, flatSvg, flatField, shapeRow, houses, row, table, trafficLight } from './lop1-draw.js';
-import { svg, box, cubeStack, COLORS } from './draw.js';
+import { svg, box, cubeStack, COLORS, balance } from './draw.js';
+import { penguins, bundles, tagged, chain, emojiPic } from './lop1-pics.js';
 
 // Đồ vật để đếm: [emoji, tên].
 export const ITEMS = [['🐥', 'gà con'], ['🐟', 'con cá'], ['🍎', 'quả táo'], ['🌸', 'bông hoa'], ['🐰', 'con thỏ'], ['⭐', 'ngôi sao'],
@@ -61,10 +62,10 @@ const dem = {
       return numQ({ text: up ? 'Số nào còn thiếu trên toa tàu? (đếm thêm)' : 'Số nào còn thiếu trên toa tàu? (đếm lùi)', say: 'Số nào còn thiếu trên toa tàu?', svg: train(cars), explain: `Dãy số: ${nums.join(', ')}.` }, nums[k]);
     }, 2],
     [() => {   // Số ↔ chữ
-      const n = rnd(0, 10), toWord = Math.random() < 0.5;
+      const n = rnd(0, 10), toWord = Math.random() < 0.5, pic = things(n, pickOne(ITEMS)[0]);
       const others = shuffle([...Array(11).keys()].filter((v) => v !== n && Math.abs(v - n) <= 4)).slice(0, 3);
-      if (toWord) return { text: `Số ${n} đọc là gì?`, choices: shuffle([n, ...others]).map((v) => WORDS[v]), answer: WORDS[n], explain: `${n} đọc là "${WORDS[n]}".` };
-      return { text: `Số "${WORDS[n]}" viết là số nào?`, choices: shuffle([n, ...others]).map(String), answer: String(n), explain: `"${WORDS[n]}" viết là ${n}.` };
+      if (toWord) return { text: `Số ${n} đọc là gì?`, svg: pic, choices: shuffle([n, ...others]).map((v) => WORDS[v]), answer: WORDS[n], explain: `${n} đọc là "${WORDS[n]}".` };
+      return { text: `Số "${WORDS[n]}" viết là số nào?`, svg: pic, choices: shuffle([n, ...others]).map(String), answer: String(n), explain: `"${WORDS[n]}" viết là ${n}.` };
     }, 1],
   ]),
 };
@@ -97,7 +98,7 @@ const soSanh10 = {
   make: mix1([
     [() => {   // Dấu giữa hai số
       const a = rnd(0, 10), b = Math.random() < 0.2 ? a : rnd(0, 10), s = sign(a, b);
-      return { text: `${a} ? ${b}`, say: `Chọn dấu đúng: so sánh ${a} và ${b}`, choices: SIGNS, answer: s, show: `${a} ${s} ${b}`, explain: `${a} ${signWord[s]} ${b}.` };
+      return { text: `${a} ? ${b}`, say: `Chọn dấu đúng: so sánh ${a} và ${b}`, svg: twoGroups(a, b, '🔵', '🔴'), choices: SIGNS, answer: s, show: `${a} ${s} ${b}`, explain: `${a} ${signWord[s]} ${b}.` };
     }, 3],
     [() => {   // Dấu giữa hai nhóm
       const [[ea, na], [eb, nb]] = pickOne(PAIRS), a = rnd(1, 6), b = Math.random() < 0.25 ? a : rnd(1, 6), s = sign(a, b);
@@ -106,7 +107,7 @@ const soSanh10 = {
     [() => {   // Lớn nhất / bé nhất
       const nums = shuffle([...Array(11).keys()]).slice(0, rnd(3, 4)), big = Math.random() < 0.5;
       const ans = big ? Math.max(...nums) : Math.min(...nums);
-      return { text: `Số nào ${big ? 'lớn nhất' : 'bé nhất'}?`, choices: nums.map(String), answer: String(ans), explain: `Trong các số ${nums.join(', ')}, số ${big ? 'lớn nhất' : 'bé nhất'} là ${ans}.` };
+      return { kind: 'pick', text: `Chạm vào chú chim cánh cụt mang số ${big ? 'lớn nhất' : 'bé nhất'}`, svg: penguins(nums), pick: { multi: false, correct: [nums.indexOf(ans)] }, answer: String(ans), explain: `Trong các số ${nums.join(', ')}, số ${big ? 'lớn nhất' : 'bé nhất'} là ${ans}.` };
     }, 2],
     [() => {   // Chạm các số lớn hơn / bé hơn k
       const k = rnd(3, 7), more = Math.random() < 0.5, list = shuffle([...Array(11).keys()]).slice(0, 8);
@@ -158,17 +159,18 @@ export const so10 = {
 // ========== Chủ đề 3: Phép cộng, phép trừ trong phạm vi 10 ==========
 const plus = (s = 10) => { const c = rnd(1, s), a = rnd(0, c); return [a, c - a, c]; };
 const minus = (s = 10) => { const a = rnd(1, s), b = rnd(0, a); return [a, b, a - b]; };
+// Bài toán có lời kèm tranh: trả về [đề, hình] (cộng: hai nhóm; trừ: phần bớt đi bị gạch chéo).
 const STORY_ADD = [
-  (a, b) => `Có ${a} con vịt dưới ao và ${b} con vịt trên bờ. Có tất cả mấy con vịt?`,
-  (a, b) => `Mai có ${a} bông hoa, Nam có ${b} bông hoa. Cả hai bạn có mấy bông hoa?`,
-  (a, b) => `Trên cành có ${a} con chim, thêm ${b} con chim bay tới. Trên cành có tất cả mấy con chim?`,
-  (a, b) => `Bến xe có ${a} ô tô, có thêm ${b} ô tô đến. Bến xe có tất cả mấy ô tô?`,
+  (a, b) => [`Có ${a} con vịt dưới ao và ${b} con vịt trên bờ. Có tất cả mấy con vịt?`, twoGroups(a, b, '🦆')],
+  (a, b) => [`Mai có ${a} bông hoa, Nam có ${b} bông hoa. Cả hai bạn có mấy bông hoa?`, twoGroups(a, b, '🌸', '🌼')],
+  (a, b) => [`Trên cành có ${a} con chim, thêm ${b} con chim bay tới. Trên cành có tất cả mấy con chim?`, twoGroups(a, b, '🐦')],
+  (a, b) => [`Bến xe có ${a} ô tô, có thêm ${b} ô tô đến. Bến xe có tất cả mấy ô tô?`, twoGroups(a, b, '🚗', '🚙')],
 ];
 const STORY_SUB = [
-  (a, b) => `Trong bể có ${a} con cá, bạn vớt ra ${b} con. Trong bể còn lại mấy con cá?`,
-  (a, b) => `Có ${a} quả bóng bay, ${b} quả bay mất. Còn lại mấy quả bóng bay?`,
-  (a, b) => `Trên cây có ${a} quả cam, mẹ hái ${b} quả. Trên cây còn lại mấy quả cam?`,
-  (a, b) => `Có ${a} bạn đang chơi, ${b} bạn về nhà. Còn lại mấy bạn đang chơi?`,
+  (a, b) => [`Trong bể có ${a} con cá, bạn vớt ra ${b} con. Trong bể còn lại mấy con cá?`, things(a, '🐟', b)],
+  (a, b) => [`Có ${a} quả bóng bay, ${b} quả bay mất. Còn lại mấy quả bóng bay?`, things(a, '🎈', b)],
+  (a, b) => [`Trên cây có ${a} quả cam, mẹ hái ${b} quả. Trên cây còn lại mấy quả cam?`, things(a, '🍊', b)],
+  (a, b) => [`Có ${a} bạn đang chơi, ${b} bạn về nhà. Còn lại mấy bạn đang chơi?`, things(a, '🧒', b)],
 ];
 
 const cong = {
@@ -179,18 +181,18 @@ const cong = {
       const [e] = pickOne(ITEMS), a = rnd(1, 6), b = rnd(1, Math.min(6, 10 - a));
       return numQ({ text: `${a} + ${b} = ?`, svg: twoGroups(a, b, e), explain: `Gộp ${a} và ${b} được ${a + b}: ${a} + ${b} = ${a + b}.` }, a + b, 1, 10);
     }, 3],
-    [() => { const [a, b, c] = plus(); return numQ({ text: `${a} + ${b} = ?`, explain: `Đếm thêm ${b} từ ${a}: ${a} + ${b} = ${c}.` }, c); }, 3],
+    [() => { const [a, b, c] = plus(); return numQ({ text: `${a} + ${b} = ?`, svg: sticks(a, b), explain: `Đếm thêm ${b} từ ${a}: ${a} + ${b} = ${c}.` }, c); }, 3],
     [() => {   // Số còn thiếu
       const [a, b, c] = plus(), first = Math.random() < 0.5;
-      return numQ({ text: first ? `? + ${b} = ${c}` : `${a} + ? = ${c}`, explain: `${a} + ${b} = ${c}, vậy số cần điền là ${first ? a : b}.` }, first ? a : b);
+      return numQ({ text: first ? `? + ${b} = ${c}` : `${a} + ? = ${c}`, svg: first ? sticks(b, a, true) : sticks(a, b, true), explain: `${a} + ${b} = ${c}, vậy số cần điền là ${first ? a : b}.` }, first ? a : b);
     }, 2],
-    [() => { const a = rnd(0, 10), left = Math.random() < 0.5; return numQ({ text: left ? `0 + ${a} = ?` : `${a} + 0 = ?`, explain: `Cộng với 0 thì kết quả bằng chính số đó: ${a}.` }, a); }, 1],
+    [() => { const a = rnd(0, 10), left = Math.random() < 0.5; return numQ({ text: left ? `0 + ${a} = ?` : `${a} + 0 = ?`, svg: left ? twoGroups(0, a, '🍎') : twoGroups(a, 0, '🍎'), explain: `Cộng với 0 thì kết quả bằng chính số đó: ${a}.` }, a); }, 1],
     [() => {   // Đổi chỗ
       const a = rnd(1, 8), b = rnd(1, 10 - a), ok = Math.random() < 0.5, c = ok ? a : a + pickOne([1, -1]);
       if (!ok && (c < 0 || c + b > 10 || c === a)) return cong.make.types[4]();
-      return tf(`${a} + ${b} = ${b} + ${c}`, ok, `${a} + ${b} = ${a + b}, còn ${b} + ${c} = ${b + c}.`, `${a} cộng ${b} bằng ${b} cộng ${c}. Đúng hay sai?`);
+      return { ...tf(`${a} + ${b} = ${b} + ${c}`, ok, `${a} + ${b} = ${a + b}, còn ${b} + ${c} = ${b + c}.`, `${a} cộng ${b} bằng ${b} cộng ${c}. Đúng hay sai?`), svg: twoGroups(a, b, '🐥', '🐰') };
     }, 1],
-    [() => { const a = rnd(1, 7), b = rnd(1, 10 - a); return numQ({ text: pickOne(STORY_ADD)(a, b), explain: `${a} + ${b} = ${a + b}.` }, a + b); }, 2],
+    [() => { const a = rnd(1, 7), b = rnd(1, 10 - a), [text, pic] = pickOne(STORY_ADD)(a, b); return numQ({ text, svg: pic, explain: `${a} + ${b} = ${a + b}.` }, a + b); }, 2],
   ]),
 };
 
@@ -202,12 +204,12 @@ const tru = {
       const [e] = pickOne(ITEMS), a = rnd(2, 10), b = rnd(1, a - 1);
       return numQ({ text: `${a} − ${b} = ?`, svg: things(a, e, b), explain: `Có ${a}, bớt đi ${b} (gạch chéo), còn lại ${a - b}.` }, a - b);
     }, 3],
-    [() => { const [a, b, c] = minus(); return numQ({ text: `${a} − ${b} = ?`, explain: `Đếm lùi ${b} từ ${a}: ${a} − ${b} = ${c}.` }, c); }, 3],
+    [() => { const [a, b, c] = minus(); return numQ({ text: `${a} − ${b} = ?`, svg: a ? bundles(0, a, 0, b) : things(0, '🍎'), explain: `Đếm lùi ${b} từ ${a}: ${a} − ${b} = ${c}.` }, c); }, 3],
     [() => {   // Số còn thiếu
       const [a, b, c] = minus(), k = rnd(0, 1);
-      return numQ({ text: k ? `${a} − ? = ${c}` : `? − ${b} = ${c}`, explain: `${a} − ${b} = ${c}, vậy số cần điền là ${k ? b : a}.` }, k ? b : a);
+      return numQ({ text: k ? `${a} − ? = ${c}` : `? − ${b} = ${c}`, svg: k ? things(a, '🍓', b) : things(c, '🍓'), explain: `${a} − ${b} = ${c}, vậy số cần điền là ${k ? b : a}.` }, k ? b : a);
     }, 2],
-    [() => { const a = rnd(1, 10), z = Math.random() < 0.5; return numQ({ text: z ? `${a} − 0 = ?` : `${a} − ${a} = ?`, explain: z ? `Trừ đi 0 thì vẫn là ${a}.` : 'Bớt hết thì còn 0.' }, z ? a : 0); }, 1],
+    [() => { const a = rnd(1, 10), z = Math.random() < 0.5; return numQ({ text: z ? `${a} − 0 = ?` : `${a} − ${a} = ?`, svg: things(a, '🎈', z ? 0 : a), explain: z ? `Trừ đi 0 thì vẫn là ${a}.` : 'Bớt hết thì còn 0.' }, z ? a : 0); }, 1],
     [() => {   // Chạm phép trừ có kết quả bằng k
       const k = rnd(1, 6), list = [];
       while (list.length < 6) {
@@ -219,7 +221,7 @@ const tru = {
       if (!correct.length) return tru.make.types[4]();
       return { kind: 'pick', text: `Chạm vào các phép tính có kết quả bằng ${k}`, svg: cards(list.map((x) => x.t), 3), pick: { multi: true, correct }, answer: correct.map((i) => list[i].t).join('; '), explain: list.map((x) => `${x.t} = ${x.r}`).join(', ') + '.' };
     }, 1],
-    [() => { const a = rnd(3, 10), b = rnd(1, a - 1); return numQ({ text: pickOne(STORY_SUB)(a, b), explain: `${a} − ${b} = ${a - b}.` }, a - b); }, 2],
+    [() => { const a = rnd(3, 10), b = rnd(1, a - 1), [text, pic] = pickOne(STORY_SUB)(a, b); return numQ({ text, svg: pic, explain: `${a} − ${b} = ${a - b}.` }, a - b); }, 2],
   ]),
 };
 
@@ -239,18 +241,18 @@ const bang = {
         if (v2 === v) right ||= t2; else if (wrong.size < 2) wrong.add(t2);
       }
       if (!right) return bang.make.types[0]();
-      return { text: `Phép tính nào có cùng kết quả với ${t}?`, say: `Phép tính nào có cùng kết quả với ${t}`, choices: shuffle([right, ...wrong]), answer: right, explain: `${t} = ${v}, ${right} = ${v}.` };
+      return { text: `Phép tính nào có cùng kết quả với ${t}?`, svg: tagged('🎈', [t], false), say: `Phép tính nào có cùng kết quả với ${t}`, choices: shuffle([right, ...wrong]), answer: right, explain: `${t} = ${v}, ${right} = ${v}.` };
     }, 2],
     [() => {   // So sánh số với phép tính
       const [t, v] = anyOp(), n = Math.min(10, Math.max(0, v + pickOne([0, 1, -1, 2, -2]))), left = Math.random() < 0.5;
       const s = left ? sign(n, v) : sign(v, n), text = left ? `${n} ? ${t}` : `${t} ? ${n}`;
-      return { text, say: `Chọn dấu đúng: so sánh ${left ? `${n} với ${t}` : `${t} với ${n}`}`, choices: SIGNS, answer: s, show: text.replace('?', s), explain: `${t} = ${v}, nên ${left ? `${n} ${s} ${v}` : `${v} ${s} ${n}`}.` };
+      return { text, say: `Chọn dấu đúng: so sánh ${left ? `${n} với ${t}` : `${t} với ${n}`}`, svg: left ? balance(n, t) : balance(t, n), tilt: s === '>' ? -1 : s === '<' ? 1 : 0, choices: SIGNS, answer: s, show: text.replace('?', s), explain: `${t} = ${v}, nên ${left ? `${n} ${s} ${v}` : `${v} ${s} ${n}`}.` };
     }, 2],
     [() => {   // Ba số
       const a = rnd(2, 10), b = rnd(0, a), plusFirst = Math.random() < 0.4;
-      if (plusFirst) { const x = rnd(1, 6), y = rnd(1, Math.min(4, 10 - x)), z = rnd(0, x + y); return numQ({ text: `${x} + ${y} − ${z} = ?`, explain: `${x} + ${y} = ${x + y}, ${x + y} − ${z} = ${x + y - z}.` }, x + y - z); }
+      if (plusFirst) { const x = rnd(1, 6), y = rnd(1, Math.min(4, 10 - x)), z = rnd(0, x + y); return numQ({ text: `${x} + ${y} − ${z} = ?`, svg: chain(x, [`+ ${y}`, `− ${z}`], ['?', '?']), explain: `${x} + ${y} = ${x + y}, ${x + y} − ${z} = ${x + y - z}.` }, x + y - z); }
       const c = rnd(0, a - b);
-      return numQ({ text: `${a} − ${b} − ${c} = ?`, explain: `${a} − ${b} = ${a - b}, ${a - b} − ${c} = ${a - b - c}.` }, a - b - c);
+      return numQ({ text: `${a} − ${b} − ${c} = ?`, svg: chain(a, [`− ${b}`, `− ${c}`], ['?', '?']), explain: `${a} − ${b} = ${a - b}, ${a - b} − ${c} = ${a - b - c}.` }, a - b - c);
     }, 2],
     [() => {   // Tranh → phép tính
       const [e] = pickOne(ITEMS), add = Math.random() < 0.5;
@@ -261,7 +263,7 @@ const bang = {
       const choices = shuffle([right, ...shuffle([...new Set(wrongs)].filter((w) => w !== right)).slice(0, 2)]);
       return { text: add ? 'Phép tính nào đúng với hình?' : 'Phép tính nào đúng với hình? (phần gạch chéo là bớt đi)', say: 'Phép tính nào đúng với hình?', svg: add ? twoGroups(a, b, e) : things(a, e, b), choices, answer: right, explain: add ? `Gộp ${a} và ${b}: ${right}.` : `Có ${a}, bớt ${b}: ${right}.` };
     }, 2],
-    [() => { const add = Math.random() < 0.5, a = add ? rnd(1, 7) : rnd(3, 10), b = add ? rnd(1, 10 - a) : rnd(1, a - 1); return numQ({ text: (add ? pickOne(STORY_ADD) : pickOne(STORY_SUB))(a, b), explain: add ? `${a} + ${b} = ${a + b}.` : `${a} − ${b} = ${a - b}.` }, add ? a + b : a - b); }, 2],
+    [() => { const add = Math.random() < 0.5, a = add ? rnd(1, 7) : rnd(3, 10), b = add ? rnd(1, 10 - a) : rnd(1, a - 1); const [text, pic] = (add ? pickOne(STORY_ADD) : pickOne(STORY_SUB))(a, b); return numQ({ text, svg: pic, explain: add ? `${a} + ${b} = ${a + b}.` : `${a} − ${b} = ${a - b}.` }, add ? a + b : a - b); }, 2],
   ]),
 };
 
@@ -303,7 +305,7 @@ const hinhPhang = {
     }, 2],
     [() => {   // Đồ vật có dạng hình gì?
       const [e, name, t] = pickOne(SHAPE_OBJ);
-      return { text: `${cap(name)} ${e} có dạng hình gì?`, choices: shuffle(SHAPES).map((x) => cap(SNAME[x])), answer: cap(SNAME[t]), explain: `${cap(name)} có dạng ${SNAME[t]}.` };
+      return { text: `${cap(name)} ${e} có dạng hình gì?`, svg: emojiPic(e), choices: shuffle(SHAPES).map((x) => cap(SNAME[x])), answer: cap(SNAME[t]), explain: `${cap(name)} có dạng ${SNAME[t]}.` };
     }, 2],
     [() => {   // Đếm hình trong hình ghép
       const list = Array.from({ length: rnd(1, 2) }, () => ({ body: pickOne(['square', 'rect']), windows: rnd(0, 2) }));
@@ -356,7 +358,7 @@ const hinhKhoi = {
     }, 1],
     [() => {   // Đồ vật dạng khối gì
       const [e, name, t] = pickOne(SOLID_OBJ);
-      return { text: `${cap(name)} ${e} có dạng khối gì?`, choices: [KNAME.cube, KNAME.box], answer: KNAME[t], explain: `${cap(name)} có dạng ${KNAME[t].toLowerCase()}.` };
+      return { text: `${cap(name)} ${e} có dạng khối gì?`, svg: emojiPic(e), choices: [KNAME.cube, KNAME.box], answer: KNAME[t], explain: `${cap(name)} có dạng ${KNAME[t].toLowerCase()}.` };
     }, 1],
     [() => {   // Đếm khối lập phương nhỏ
       const heights = [[...Array(rnd(2, 4))].map(() => rnd(1, 3))], total = heights[0].reduce((a, b) => a + b, 0);

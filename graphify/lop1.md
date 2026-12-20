@@ -23,6 +23,8 @@
   `flat(type, cx, cy, s, fill, cls)` (hình phẳng đứng thẳng: circle/square/tri/rect), `flatSvg`, `flatField(types)` (bãi hình chạm, data-k `i:type`, hình có class `vis` để đổi màu khi chọn), `shapeRow(items)` (dãy quy luật), `houses(list)` (nhà ghép để đếm hình), `row(emojis)` (hàng trái → phải), `table(top, under)`, `trafficLight()`.
   HK2: `tens(c, u, emoji)` (túi 10 + quả lẻ), `numGrid(start, hole)` (mảnh bảng số 3×4), `bars(lens, vertical)` (băng/cây A–D), `stripGrid(len)` (băng giấy trên ô 1 cm).
 - `lop1-hk2.js` dùng lại helper export từ `lop1-hk1.js` (`L1`, `mix1`, `near`, `numQ`, `tf`, `sign`, `SIGNS`) và `ruler` (draw.js), `clock` (measure.js). Số đến 100 dùng `near100()` (lệch 1, 10, đảo chữ số).
+- `lop1-pics.js` (hình theo tranh SGK): `tool(kind, x, y, w)` + `TOOLS` (đồ dùng học tập vẽ thật), `onRuler`, `toolRows(items, n)`, `estimate`, `pencilBox`, `diffStrips`, `standing`, `emojiPic`, `bundles`/`bundleRows` (que tính bó chục, gạch bớt), `pvTable`, `penguins` / `fishBowl` (chạm được, data-k = chỉ số), `beads`, `scene(bg, actors)` (tranh bài toán có thẻ số + khung ? ? ? = ?), `tagged(emoji, exprs)` (đồ vật mang phép tính, chạm được), `chain(start, ops, vals)`.
+- Mọi dạng câu lớp 1 nên có hình (trừ dạng kéo sắp xếp). Bài toán có lời HK1 trả về `[đề, hình]`.
 - Đặt tính lớp 1 sinh bằng `addPair`/`subPair` → luôn **không nhớ** (kiểm bằng node).
 
 **Luồng/quy ước:**

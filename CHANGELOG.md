@@ -1,5 +1,13 @@
 # Nhật ký thay đổi
 
+## 2026-12-20 — Toán lớp 1: thêm nhiều hình minh họa theo tranh SGK
+
+- File mới `js/topics/lop1-pics.js`: vẽ đồ dùng học tập thật (bút chì, bút sáp, bút mực, thước, tẩy, bút lông, bàn chải, tua vít, hộp bút), thước cm, que tính bó chục, bảng Chục – Đơn vị, chim cánh cụt / bể cá mang số, chuỗi hạt, tranh bài toán có lời, đồ vật mang phép tính, chuỗi tính.
+- Độ dài: đồ vật đặt trên thước thay cho băng màu; thêm dạng đồ vật nào dài hơn, bút chì dài nhất / dài hơn k cm, hộp bút đựng vừa đồ vật nào, ai cao nhất; câu ước lượng (SGK tập 2 Bài 27 tr.36) có hình và 2 lựa chọn như sách; câu hơn kém mấy cm có hình hai băng giấy.
+- Các số đến 100: que tính bó chục, bảng Chục – Đơn vị, chim cánh cụt (đọc số, chạm số lớn nhất), bể cá (số tròn chục, lớn/bé hơn k), chuỗi hạt.
+- Cộng trừ trong 100: tranh cho mọi bài toán có lời, tìm thức ăn cho con vật, trực thăng đậu bãi nào, que tính gạch bớt, chuỗi tính qua rô-bốt, cái cân, chạm đồ vật ghi phép tính có kết quả lớn nhất.
+- Học kỳ 1: các câu chỉ có số nay có hình (que tính, nhóm đồ vật, gạch chéo phần bớt, cân, chuỗi tính, tranh bài toán).
+
 ## 2026-12-20 — Toán lớp 1 (đợt 3): học kỳ 2
 
 - File mới `js/topics/lop1-hk2.js`, mở 5 chương học kỳ 2.
